@@ -1,0 +1,11 @@
+# Too big for GitHub (over 100 MB): kept on Hugging Face, fetched with download_large_files.py
+*.pt
+combined.csv
+data/trained.csv
+data/cross_rulings.json
+hs_chapter_ensemble.npz
+# Training outputs and caches
+step2_models*/
+multitask_models/
+__pycache__/
+.ipynb_checkpoints/
