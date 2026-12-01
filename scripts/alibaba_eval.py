@@ -1,6 +1,6 @@
 """Evaluate the saved multi-task DistilBERT on the 632 Alibaba listings (CPU is fine).
 
-Usage: python alibaba_eval.py colab_step2 [colab_step2/multitask_models] [--test-sample 5000]
+Usage (from the repo root): python scripts/alibaba_eval.py . demo/model [--test-sample 5000]
 Needs: torch, transformers, scikit-learn, pandas. Runs on CPU in a few minutes.
 Reports chapter / heading accuracy and listed results for title+categories vs title+categories+attributes,
 plus heading accuracy on a random sample of the customs test set for reference.
@@ -137,7 +137,7 @@ with_attrs = [strip_codes(t + ". " + attr_text(r["product_attributes"])) for t, 
 
 rows = []
 # Customs test set sample for reference
-combined = pd.read_csv(PROJECT / "combined.csv", dtype=str).dropna(subset=["item_description", "hs_code"])
+combined = pd.read_csv(PROJECT / "data" / "combined.csv", dtype=str).dropna(subset=["item_description", "hs_code"])
 test = combined[combined["split"] == "test"]
 if TEST_SAMPLE and len(test) > TEST_SAMPLE:
     test = test.sample(n=TEST_SAMPLE, random_state=0)
@@ -176,6 +176,6 @@ per_cat = per_cat[per_cat["n"] >= 15].sort_values("n", ascending=False)
 print("\nBy Alibaba top-level category (with attributes, categories with 15+ listings):")
 print(per_cat.to_string(formatters={"chapter_top1": "{:.0%}".format, "heading_top1": "{:.0%}".format}))
 
-out = PROJECT / "alibaba_eval_results.csv"
+out = PROJECT / "docs" / "alibaba_eval_results.csv"
 table.to_csv(out)
 print(f"\nSaved {out}")

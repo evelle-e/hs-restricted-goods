@@ -1,11 +1,15 @@
-# Too big for GitHub (over 100 MB): kept on Hugging Face, fetched with download_large_files.py
+# Too big for GitHub (over 100 MB): kept on Hugging Face, fetched with scripts/download_large_files.py
 *.pt
-combined.csv
+data/combined.csv
 data/trained.csv
 data/cross_rulings.json
-hs_chapter_ensemble.npz
-# Training outputs and caches
+models/hs_chapter_ensemble.npz
+# Files the notebooks write while running
+data/step2_scores.csv
 step2_models*/
-multitask_models/
+multitask_models*/
+rnn_models*/
 __pycache__/
 .ipynb_checkpoints/
+# Written by scripts/alibaba_eval.py (the numbers are in docs/details.md)
+docs/alibaba_eval_results.csv

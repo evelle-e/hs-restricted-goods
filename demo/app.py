@@ -20,9 +20,9 @@ import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 HERE = Path(__file__).resolve().parent
-# Where to look for the 270 MB weights. If none exists, they are downloaded from Hugging Face Hub
+# The 270 MB weights: demo/model/multitask_best.pt if present, otherwise downloaded once from Hugging Face Hub
 # (https://huggingface.co/evellee/hs-restricted-goods-distilbert; override with the HF_REPO_ID environment variable).
-WEIGHT_DIRS = [HERE / "model", HERE.parent / "colab_step2" / "multitask_models"]
+WEIGHT_DIRS = [HERE / "model"]
 HF_REPO_ID = os.environ.get("HF_REPO_ID", "evellee/hs-restricted-goods-distilbert")
 BLEND_KEY = "p_mtblend_tfidfchar"  # multi-task + linear (TF-IDF + char) blend, the best on validation
 
@@ -115,7 +115,7 @@ def load_transformer():
 
 @st.cache_resource(show_spinner="Loading the linear model...")
 def load_linear():
-    z = np.load(HERE / "high_priority_ensemble.npz", allow_pickle=False)
+    z = np.load(HERE.parent / "models" / "high_priority_ensemble.npz", allow_pickle=False)
     tokens = z["vocab_tokens"].tolist()
     return {"vocab": {t: i for i, t in enumerate(tokens)}, "tokens": tokens, "alpha": float(z["alpha"][0]),
             "idf": z["idf"], "w_lin": z["w_lin"], "b_lin": float(z["b_lin"][0]),
@@ -124,7 +124,7 @@ def load_linear():
 
 @st.cache_data
 def load_listed_codes():
-    hp = pd.read_csv(HERE / "high_priority.csv", dtype=str, encoding="utf-8-sig")
+    hp = pd.read_csv(HERE.parent / "data" / "high_priority.csv", dtype=str, encoding="utf-8-sig")
     hp["hs_code"] = hp["hs_code"].str.replace(r"\D", "", regex=True).str[:6]
     return hp
 
@@ -214,7 +214,7 @@ with st.sidebar:
         "| | Baseline | Final |\n|---|---|---|\n| PR-AUC | 0.632 | **0.744** |\n"
         "| Caught (of 1,103) | 669 | **724** |\n| False alarms | 435 | **289** |\n"
         "| Inspect to find 90% | 8.8% | **4.2%** |")
-    st.caption("About 89,600 test descriptions never seen in training. On 632 expert-coded Alibaba "
+    st.caption("89,660 test descriptions never seen in training. On 632 expert-coded Alibaba "
                "listings: 67% chapter and 49% exact heading top-1.")
 
 st.title("Restricted goods checker")
