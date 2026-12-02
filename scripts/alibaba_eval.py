@@ -1,6 +1,6 @@
 """Evaluate the saved multi-task DistilBERT on the 632 Alibaba listings (CPU is fine).
 
-Usage (from the repo root): python scripts/alibaba_eval.py . demo/model [--test-sample 5000]
+Usage (from the repo root): python scripts/alibaba_eval.py . multitask_models [--test-sample 5000]
 Needs: torch, transformers, scikit-learn, pandas. Runs on CPU in a few minutes.
 Reports chapter / heading accuracy and listed results for title+categories vs title+categories+attributes,
 plus heading accuracy on a random sample of the customs test set for reference.

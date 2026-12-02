@@ -8,20 +8,24 @@ Group project for the course *Introduction to Deep Learning*. **Try it:** [live 
 
 ## Results
 
-The final model against the linear baseline, on 89,660 held-out test products (1,103 of them listed):
+The final model against the linear baseline (TF-IDF + character n-grams, logistic regression), on 89,660 held-out
+test products (1,103 of them listed):
 
 | | Baseline (linear) | Final model |
 |---|---|---|
 | PR-AUC | 0.632 | **0.744** |
-| Listed items caught | 669 | **724** |
-| False alarms | 435 | **289** |
+| Listed items caught | 669 | **727** |
+| False alarms | 435 | **293** |
 | Shipments to inspect to find 90% of listed items | 8.8% | **4.2%** |
 
 On 632 expert-coded Alibaba listings (a different source and writing style, never used in training), it gets the
-chapter right for 67% and the exact heading for 49% (71% in its top 3).
+chapter right for 67% and the exact heading for 49% (71% in its top 3). Only 15 of them are listed: the final model
+catches 7, the multi-task Transformer on its own 10, the baseline 3.
 
-All settings (epochs, thresholds, blend weights) were chosen on a separate validation set. Full tables, the data
-cleaning and the known limits are in [docs/details.md](docs/details.md).
+Within each run, the best epoch, the decision threshold and the blend weight were chosen on a separate validation set,
+never on the test set. The epoch limits, learning rates and loss weights were set by hand, each model was trained once,
+and several models were compared on the same test set. Full tables, the data cleaning and the known limits are in
+[docs/details.md](docs/details.md).
 
 ## How it works
 
@@ -32,25 +36,29 @@ removed from the text, near-duplicates collapsed) and split once into train / va
 chapters with listed codes), a second model decides whether the item is listed. We compared architectures on that
 second step, with the same data and the same 18,549 test items:
 
-| Step-2 model | Type | PR-AUC |
-|---|---|---|
-| TF-IDF logistic regression (baseline) | linear | 0.684 |
-| BiGRU, built from scratch | RNN | 0.697 |
-| Transformer encoder, built from scratch | Transformer | 0.634 |
-| DistilBERT, fine-tuned | pretrained Transformer | **0.740** |
+| Step-2 model | Type | Parameters | PR-AUC |
+|---|---|---|---|
+| TF-IDF logistic regression (step-2 baseline) | linear | 0.1M | 0.684 |
+| BiGRU, built from scratch | RNN | 4.1M | 0.697 |
+| Transformer encoder, built from scratch | Transformer | 8.9M | 0.634 |
+| DistilBERT, fine-tuned | pretrained Transformer | 66M | **0.740** |
 
-Built from scratch, the RNN only just beats the linear baseline and the Transformer falls below it; the pretrained
-Transformer is clearly ahead. On short product descriptions, **pretraining matters more than the architecture**.
+A single test score is uncertain by about ±0.014 (bootstrap). Built from scratch, the RNN is **on par** with the linear
+baseline (the difference, +0.013, is within that noise) and the Transformer is clearly below it. Only the pretrained
+DistilBERT is clearly better. It is also much larger, so this can't separate pretraining from size, but size alone
+didn't help: the 8.9M-parameter Transformer trained from scratch was the weakest model. The models were not tuned and
+use somewhat different settings (epochs, learning rate, batch size; see [details](docs/details.md#training-runs)).
 
 **Final design, one model:** to avoid missing listed items, step 1 has to pass on about half of all products, so
 step 2 also sees many items from other chapters. On all test products the two-step DistilBERT reaches 0.683. We
-replaced both steps with one DistilBERT that learns three tasks at once, blended with the linear baseline (0.744):
+replaced both steps with one DistilBERT that learns three tasks at once (chapter, heading, listed). The final model
+blends its listed score (60%) with the linear baseline (40%), which gives 0.744:
 
 ```
 product description ──► multi-task DistilBERT ──► chapter (96)    e.g. 85 Electrical machinery
                                                ├► heading (1,259) e.g. 8542 Integrated circuits
                                                └► listed? ──┐
-                       linear baseline (TF-IDF) ────────────┴─► 60/40 blend ──► listed: yes / no
+                linear baseline (TF-IDF + char) ────────────┴─► 60/40 blend ──► listed: yes / no
 ```
 
 ## Live demo
@@ -61,6 +69,9 @@ cd hs-restricted-goods/demo
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+Needs Python 3.11 or newer. `requirements.txt` pins exact versions that were tested on Windows 11 with Smart App
+Control on, which blocked some newer releases; please keep the pins.
 
 The first start downloads the model (270 MB) from
 [Hugging Face](https://huggingface.co/evellee/hs-restricted-goods-distilbert); after that it starts in about
@@ -80,4 +91,6 @@ the predicted heading. "Several products" scores a list and sorts it the way an 
 
 **To re-run the notebooks:** from the repo root, `pip install -r demo/requirements.txt scikit-learn scipy matplotlib`
 and `python scripts/download_large_files.py` (about 740 MB from Hugging Face: the cleaned dataset, a raw source, the
-chapter model and the final model). Notebooks 1–3 and 4b run on a CPU; 4 and 5 need a GPU (Google Colab T4).
+chapter model and the final model). Notebooks 1–3 and 4b run on a CPU.
+Training in notebooks 4 and 5 needs a GPU (Google Colab T4); with `LOAD_SAVED = True` they load the trained models
+instead, and notebook 5 then runs on a CPU in about 25 minutes.

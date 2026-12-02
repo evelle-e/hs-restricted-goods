@@ -20,9 +20,10 @@ import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 HERE = Path(__file__).resolve().parent
-# The 270 MB weights: demo/model/multitask_best.pt if present, otherwise downloaded once from Hugging Face Hub
+# The 270 MB weights: multitask_models/ (scripts/download_large_files.py) or demo/model/ if present,
+# otherwise downloaded once from Hugging Face Hub
 # (https://huggingface.co/evellee/hs-restricted-goods-distilbert; override with the HF_REPO_ID environment variable).
-WEIGHT_DIRS = [HERE / "model"]
+WEIGHT_DIRS = [HERE.parent / "multitask_models", HERE / "model"]
 HF_REPO_ID = os.environ.get("HF_REPO_ID", "evellee/hs-restricted-goods-distilbert")
 BLEND_KEY = "p_mtblend_tfidfchar"  # multi-task + linear (TF-IDF + char) blend, the best on validation
 
@@ -99,7 +100,7 @@ def find_weights():
     if HF_REPO_ID:
         from huggingface_hub import hf_hub_download
         return Path(hf_hub_download(HF_REPO_ID, "multitask_best.pt"))
-    st.error("Model weights not found. Put multitask_best.pt in demo/model/ or set HF_REPO_ID.")
+    st.error("Model weights not found. Run scripts/download_large_files.py demo, or set HF_REPO_ID.")
     st.stop()
 
 
@@ -205,14 +206,14 @@ default_th = cfg["blends"][BLEND_KEY]["threshold"]
 
 with st.sidebar:
     st.header("Settings")
-    threshold = st.slider("Flag when the final score is at least", 0.05, 0.95, float(round(default_th, 2)), 0.01,
-                          help=f"Chosen on the validation set: {default_th:.3f}. Lower = catch more, more false alarms.")
+    threshold = st.slider("Flag when the final score is at least", 0.05, 0.95, float(round(default_th, 3)), 0.001,
+                          format="%.3f", help=f"Chosen on the validation set: {default_th:.3f}. Lower = catch more, more false alarms.")
     st.caption("Lower threshold: more items flagged, fewer restricted goods missed, more inspections.")
     st.divider()
     st.subheader("Test-set results")
     st.markdown(
         "| | Baseline | Final |\n|---|---|---|\n| PR-AUC | 0.632 | **0.744** |\n"
-        "| Caught (of 1,103) | 669 | **724** |\n| False alarms | 435 | **289** |\n"
+        "| Caught (of 1,103) | 669 | **727** |\n| False alarms | 435 | **293** |\n"
         "| Inspect to find 90% | 8.8% | **4.2%** |")
     st.caption("89,660 test descriptions never seen in training. On 632 expert-coded Alibaba "
                "listings: 67% chapter and 49% exact heading top-1.")

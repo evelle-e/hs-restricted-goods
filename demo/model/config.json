@@ -1368,18 +1368,18 @@
   ],
   "best_variant": "p_mt",
   "thresholds": {
-    "p_mt": 0.47126883268356323,
-    "pipe_mt_hard": 0.47126883268356323,
-    "pipe_mt_soft": 0.4691547751426697
+    "p_mt": 0.47201600670814514,
+    "pipe_mt_hard": 0.47201600670814514,
+    "pipe_mt_soft": 0.4698241353034973
   },
   "blends": {
     "p_mtblend_tfidf": {
       "alpha": 0.7,
-      "threshold": 0.464407270697781
+      "threshold": 0.46445513591917126
     },
     "p_mtblend_tfidfchar": {
       "alpha": 0.6,
-      "threshold": 0.34526179756643294
+      "threshold": 0.3373914825585443
     }
   },
   "loss_weights": {
